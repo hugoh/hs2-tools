@@ -1,0 +1,17 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const { createHs, loadSpoon } = require("hs2-mock");
+
+function setup(t) {
+  const { hs, ctl } = createHs();
+  const spoon = loadSpoon(path.join(__dirname, ".."), hs);
+  t.after(() => spoon.stop());
+  return { hs, ctl, spoon };
+}
+
+test("start() and stop() return the spoon", (t) => {
+  const { spoon } = setup(t);
+  assert.equal(spoon.start(), spoon);
+  assert.equal(spoon.stop(), spoon);
+});
