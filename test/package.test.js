@@ -43,7 +43,7 @@ test("package zips only the shipped files under Name.spoon2/", (t) => {
   const dir = fixture(t, {
     "spoon.json": MANIFEST,
     "init.js": "",
-    "lib/log.js": "",
+    "lib/helper.js": "",
     "README.md": "",
     LICENSE: "",
     "package.json": "{}",
@@ -53,7 +53,7 @@ test("package zips only the shipped files under Name.spoon2/", (t) => {
   run(dir, ["package"], { VERSION: "1.2.3" });
   assert.deepEqual(
     entries(dir),
-    ["LICENSE", "README.md", "init.js", "lib/log.js", "spoon.json"].map(
+    ["LICENSE", "README.md", "init.js", "lib/helper.js", "spoon.json"].map(
       (f) => `Demo.spoon2/${f}`,
     ),
   );
