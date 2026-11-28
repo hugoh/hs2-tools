@@ -1,0 +1,27 @@
+node = "26.13.1"
+
+[tasks.test]
+description = "Type-check, build the docs and run the tests"
+run = """
+set -eu
+npm ci --silent
+npx --no tsc
+npx --no hs2-spoon docs
+node --test
+"""
+
+[tasks.package]
+description = "Build __NAME__.spoon2.zip, stamped with $VERSION"
+run = """
+set -eu
+npm ci --silent
+npx --no hs2-spoon package
+"""
+
+[tasks.pages-build]
+description = "Build docs/index.html"
+run = """
+set -eu
+npm ci --silent
+npx --no hs2-spoon docs
+"""
