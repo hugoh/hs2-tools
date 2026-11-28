@@ -7,7 +7,6 @@ const path = require("node:path");
 const { buildDocs } = require("../lib/docs.js");
 
 const SHIPPED = ["init.js", "lib", "README.md", "LICENSE"];
-const SYNCED = ["lib/log.js"];
 
 /** Writes Name.spoon2.zip holding Name.spoon2/, with $VERSION in its spoon.json. */
 function packageSpoon() {
@@ -34,27 +33,10 @@ function packageSpoon() {
   }
 }
 
-/** Copies the shared files into the spoon, or with --check, fails if they differ. */
-function sync(check) {
-  for (const file of SYNCED) {
-    const source = path.join(__dirname, "..", file);
-    if (!check) {
-      fs.mkdirSync(path.dirname(file), { recursive: true });
-      fs.copyFileSync(source, file);
-    } else if (
-      !fs.existsSync(file) ||
-      !fs.readFileSync(file).equals(fs.readFileSync(source))
-    ) {
-      throw new Error(`${file} differs from hs2-tools; run hs2-spoon sync`);
-    }
-  }
-}
-
-const [command, ...args] = process.argv.slice(2);
+const [command] = process.argv.slice(2);
 const commands = {
   docs: buildDocs,
   package: packageSpoon,
-  sync: () => sync(args.includes("--check")),
 };
 if (!Object.hasOwn(commands, command ?? "")) {
   console.error(`usage: hs2-spoon <${Object.keys(commands).join("|")}>`);
