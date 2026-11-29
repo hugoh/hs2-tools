@@ -49,20 +49,34 @@ function applySettings(target, allowed, options, name) {
 }
 
 /**
- * A repeating timer that survives its function throwing: Hammerspoon 2 stops a
- * repeating timer for good when its callback throws.
+ * A function that reports a throw to `onError` instead of throwing, for a timer
+ * or event callback: Hammerspoon 2 stops a repeating timer for good when its
+ * callback throws.
+ * @template {unknown[]} A
+ * @template R
+ * @param {(...args: A) => R} fn
+ * @param {(error: unknown) => void} onError
+ * @returns {(...args: A) => R | undefined}
+ */
+function guard(fn, onError) {
+  return (...args) => {
+    try {
+      return fn(...args);
+    } catch (error) {
+      onError(error);
+      return undefined;
+    }
+  };
+}
+
+/**
+ * A repeating timer that survives its function throwing.
  * @param {number} interval seconds
  * @param {() => void} fn
  * @param {(error: unknown) => void} onError
  */
 function every(interval, fn, onError) {
-  return hs.timer.doEvery(interval, () => {
-    try {
-      fn();
-    } catch (error) {
-      onError(error);
-    }
-  });
+  return hs.timer.doEvery(interval, guard(fn, onError));
 }
 
-module.exports = { createLog, applySettings, every };
+module.exports = { createLog, applySettings, every, guard };

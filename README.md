@@ -19,7 +19,7 @@ Tests use [hs2-mock](https://github.com/hugoh/hs2-mock).
 the test task keeps it current after hs2-tools is updated.
 
 ```js
-const { createLog, applySettings, every } = require("./lib/vendor/hs2-kit.js");
+const { createLog, applySettings, every, guard } = require("./lib/vendor/hs2-kit.js");
 
 const log = createLog(name, { debug: () => Spoon.verbose });
 // configure(options) { return applySettings(Spoon, SETTINGS, options, name); }
@@ -30,6 +30,7 @@ const timer = every(15, refresh, (error) =>
 
 - `createLog(name, { debug })`: `debug`, `info`, `warn` and `error`, each prefixed with `[name]`.
 - `applySettings(target, allowed, options, name)`: for `configure()`. An unknown name throws, and nothing is set.
+- `guard(fn, onError)`: `fn`, but a throw goes to `onError`; for a callback that is also called directly.
 - `every(interval, fn, onError)`: a repeating timer that a throw in `fn` does not stop, as Hammerspoon 2 would.
 
 ## Shared configuration

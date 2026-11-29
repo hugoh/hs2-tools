@@ -1,6 +1,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createLog, applySettings, every } = require("../runtime/hs2-kit.js");
+const {
+  createLog,
+  applySettings,
+  every,
+  guard,
+} = require("../runtime/hs2-kit.js");
 
 function spyConsole(t) {
   const calls = [];
@@ -113,4 +118,24 @@ test("every reports a throw and keeps the timer callback safe to call again", (t
   timers[0].callback();
   assert.deepEqual(errors, ["boom"]);
   assert.equal(runs, 2);
+});
+
+test("guard calls the function with its arguments and returns its result", () => {
+  const add = guard(
+    (a, b) => a + b,
+    () => assert.fail("no error expected"),
+  );
+  assert.equal(add(2, 3), 5);
+});
+
+test("guard passes a throw to onError and returns undefined", () => {
+  const errors = [];
+  const boom = guard(
+    () => {
+      throw new Error("boom");
+    },
+    (error) => errors.push(error.message),
+  );
+  assert.equal(boom(), undefined);
+  assert.deepEqual(errors, ["boom"]);
 });
