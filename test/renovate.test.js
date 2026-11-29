@@ -13,7 +13,6 @@ test("the preset builds on the shared Renovate config from renovate-config", () 
   assert.deepEqual(preset().extends, ["github>hugoh/renovate-config"]);
 });
 
-
 test("a bump of hs2-tools is a fix, so that it releases the Spoon that ships its runtime", () => {
   const rules = preset().packageRules.filter(
     (rule) => rule.semanticCommitType === "fix",
@@ -36,7 +35,6 @@ test("this repo uses its own preset, as a Spoon does", () => {
   );
   assert.deepEqual(own.extends, ["github>hugoh/hs2-tools"]);
 });
-
 
 test("hs2-spoon new gives a Spoon the preset as its whole Renovate config", (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "spoon-"));
