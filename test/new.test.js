@@ -99,32 +99,30 @@ test("copies the shared runtime on install, and keeps the copy out of git", (t) 
 // Biome is a tool the Spoon's CI installs (mise), not a dependency of this one.
 const BIOME = spawnSync("biome", ["--version"], { encoding: "utf8" });
 
-test(
-  "a new spoon's files pass Biome before anything is installed",
-  { skip: BIOME.status !== 0 && "biome is not on PATH" },
-  (t) => {
-    const dir = scaffold(t);
-    run(dir, "MyThing", "d");
-    assert.ok(!fs.existsSync(path.join(dir, "node_modules")));
-    // What hk passes it: no node_modules, as when Biome runs before `npm ci`.
-    const result = spawnSync(
-      "biome",
-      [
-        "check",
-        "--no-errors-on-unmatched",
-        "init.js",
-        "smoke.js",
-        "test/spoon.test.js",
-        "package.json",
-        "tsconfig.json",
-        "biome.json",
-        "spoon.json",
-      ],
-      { cwd: dir, encoding: "utf8" },
-    );
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-  },
-);
+test("a new spoon's files pass Biome before anything is installed", {
+  skip: BIOME.status !== 0 && "biome is not on PATH",
+}, (t) => {
+  const dir = scaffold(t);
+  run(dir, "MyThing", "d");
+  assert.ok(!fs.existsSync(path.join(dir, "node_modules")));
+  // What hk passes it: no node_modules, as when Biome runs before `npm ci`.
+  const result = spawnSync(
+    "biome",
+    [
+      "check",
+      "--no-errors-on-unmatched",
+      "init.js",
+      "smoke.js",
+      "test/spoon.test.js",
+      "package.json",
+      "tsconfig.json",
+      "biome.json",
+      "spoon.json",
+    ],
+    { cwd: dir, encoding: "utf8" },
+  );
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
 
 test("type-checks every module, including declarations in lib/", (t) => {
   const dir = scaffold(t);
