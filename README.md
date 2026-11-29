@@ -53,3 +53,10 @@ const timer = every(15, refresh, (error) =>
 `config/tsconfig.base.json` holds the compiler options that `hs2-spoon new` has a Spoon's `tsconfig.json` extend, so they
 are changed in one place. Biome is not shared this way: it runs (in hk) before `npm ci`, and a `biome.json` that
 extends a file in `node_modules` fails there, so each Spoon's `biome.json` is a copy that leaves `lib/vendor` alone.
+
+## Renovate
+
+`default.json` is the whole Renovate config of a Spoon: `{ "extends": ["github>hugoh/hs2-tools"] }`, which `hs2-spoon new`
+writes. It builds on `github>hugoh/renovate-config` and types a bump of `hs2-tools` as `fix`. A Spoon's release zip carries
+the runtime that hs2-tools copies in on `npm install`, so a new hs2-tools changes what ships; as a `devDependency` it would
+otherwise be `chore`, which releases nothing. `hs2-mock` and `typescript` only run the tests and stay `chore`.

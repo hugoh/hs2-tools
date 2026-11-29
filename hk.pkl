@@ -12,11 +12,13 @@ local linters = new Mapping<String, Step> {
     }
 }
 
-// Validates .renovaterc.json with Renovate's own validator, as renovate-config
-// does. It needs the network, so it stays out of pre-commit.
-local pushChecks = new Mapping<String, Step> {
-    ...linters
-    ...Base.renovate
+// default.json is a preset that Spoons extend, so it is checked with Renovate's
+// own validator, as renovate-config does for its presets. The validator needs
+// the network, so it stays out of pre-commit.
+local pushChecks = (linters) {
+    ["renovate_config_validator"] = (Base.renovate["renovate_config_validator"]) {
+        glob = List("default.json", ".renovaterc.json")
+    }
 }
 
 hooks {
