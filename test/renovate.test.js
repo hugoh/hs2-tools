@@ -29,6 +29,13 @@ test("nothing else is a fix: test tooling never ships", () => {
   assert.equal(typed.length, 1);
 });
 
+test("this repo uses its own preset, as renovate-config does", () => {
+  const own = JSON.parse(
+    fs.readFileSync(path.join(ROOT, ".renovaterc.json"), "utf8"),
+  );
+  assert.deepEqual(own.extends, ["local>hugoh/hs2-tools"]);
+});
+
 test("hs2-spoon new gives a Spoon the preset as its whole Renovate config", (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "spoon-"));
   t.after(() => fs.rmSync(dir, { recursive: true }));
