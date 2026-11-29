@@ -15,6 +15,8 @@ const SCAFFOLD = {
   ".gitignore": "__pycache__/\n",
   ".github/workflows/ci.yml":
     "jobs:\n  release:\n    needs: ci-gate\n    permissions:\n      contents: write\n",
+  ".github/workflows/pages.yml":
+    "steps:\n  - uses: actions/upload-pages-artifact@abc # v3\n    with:\n          path: site\n",
 };
 
 function scaffold(t, files = SCAFFOLD) {
@@ -93,6 +95,12 @@ test("type-checks every module, including declarations in lib/", (t) => {
 
 test("says to write the lockfile that `mise run test` needs", (t) => {
   assert.match(String(run(scaffold(t), "MyThing", "d")), /npm install/);
+});
+
+test("publishes the docs the spoon builds", (t) => {
+  const dir = scaffold(t);
+  run(dir, "MyThing", "d");
+  assert.match(read(dir, ".github/workflows/pages.yml"), /path: docs$/m);
 });
 
 test("refuses to overwrite an existing spoon", (t) => {
