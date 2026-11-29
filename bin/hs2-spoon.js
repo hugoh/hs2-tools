@@ -6,6 +6,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { buildDocs } = require("../lib/docs.js");
 const { newSpoon } = require("../lib/new.js");
+const { vendorKit } = require("../lib/vendor.js");
 
 const SHIPPED = ["init.js", "lib", "README.md", "LICENSE"];
 
@@ -34,7 +35,8 @@ function packageSpoon() {
   }
 }
 
-const USAGE = 'usage: hs2-spoon <docs|package|new Name "description">';
+const USAGE =
+  'usage: hs2-spoon <docs|package|vendor [--check]|new Name "description">';
 
 function create([name, description]) {
   if (!/^[A-Za-z]\w*$/.test(name ?? "") || !description) throw new Error(USAGE);
@@ -49,6 +51,7 @@ const commands = {
   docs: buildDocs,
   package: packageSpoon,
   new: () => create(args),
+  vendor: () => vendorKit({ check: args.includes("--check") }),
 };
 if (!Object.hasOwn(commands, command ?? "")) {
   console.error(USAGE);

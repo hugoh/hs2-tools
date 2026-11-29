@@ -10,7 +10,9 @@
   "files": [
     "bin",
     "lib",
-    "overlay"
+    "config",
+    "overlay",
+    "runtime"
   ],
   "scripts": {
     "test": "node --test"
