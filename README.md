@@ -29,7 +29,12 @@ as its tests already do. `hs2-spoon new` sets this up.
 If you would rather commit the copy, run `hs2-spoon vendor` yourself and `hs2-spoon vendor --check` in the tests.
 
 ```js
-const { createLog, applySettings, every, guard } = require("./lib/vendor/hs2-kit.js");
+const {
+  createLog,
+  applySettings,
+  every,
+  guard,
+} = require("./lib/vendor/hs2-kit.js");
 
 const log = createLog(name, { debug: () => Spoon.verbose });
 // configure(options) { return applySettings(Spoon, SETTINGS, options, name); }
