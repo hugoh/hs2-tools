@@ -9,9 +9,10 @@ const ROOT = path.join(__dirname, "..");
 const preset = () =>
   JSON.parse(fs.readFileSync(path.join(ROOT, "default.json"), "utf8"));
 
-test("the preset builds on the shared Renovate config", () => {
-  assert.ok(preset().extends.includes("github>hugoh/renovate-config"));
+test("the preset builds on the shared Renovate config from renovate-config", () => {
+  assert.deepEqual(preset().extends, ["github>hugoh/renovate-config"]);
 });
+
 
 test("a bump of hs2-tools is a fix, so that it releases the Spoon that ships its runtime", () => {
   const rules = preset().packageRules.filter(
@@ -29,12 +30,13 @@ test("nothing else is a fix: test tooling never ships", () => {
   assert.equal(typed.length, 1);
 });
 
-test("this repo uses its own preset, as renovate-config does", () => {
+test("this repo uses its own preset, as a Spoon does", () => {
   const own = JSON.parse(
     fs.readFileSync(path.join(ROOT, ".renovaterc.json"), "utf8"),
   );
-  assert.deepEqual(own.extends, ["local>hugoh/hs2-tools"]);
+  assert.deepEqual(own.extends, ["github>hugoh/hs2-tools"]);
 });
+
 
 test("hs2-spoon new gives a Spoon the preset as its whole Renovate config", (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "spoon-"));
