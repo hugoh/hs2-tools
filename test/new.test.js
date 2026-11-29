@@ -84,6 +84,17 @@ test("adds tests, packaging and docs to the scaffold files", (t) => {
   );
 });
 
+test("type-checks every module, including declarations in lib/", (t) => {
+  const dir = scaffold(t);
+  run(dir, "MyThing", "d");
+  const { include } = JSON.parse(read(dir, "tsconfig.json"));
+  assert.ok(include.includes("lib/**/*.d.ts"));
+});
+
+test("says to write the lockfile that `mise run test` needs", (t) => {
+  assert.match(String(run(scaffold(t), "MyThing", "d")), /npm install/);
+});
+
 test("refuses to overwrite an existing spoon", (t) => {
   const dir = scaffold(t, { ...SCAFFOLD, "init.js": "mine" });
   assert.throws(() => run(dir, "MyThing", "d"), /init\.js already exists/);

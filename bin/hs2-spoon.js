@@ -39,6 +39,9 @@ const USAGE = 'usage: hs2-spoon <docs|package|new Name "description">';
 function create([name, description]) {
   if (!/^[A-Za-z]\w*$/.test(name ?? "") || !description) throw new Error(USAGE);
   newSpoon(name, description);
+  console.log(
+    "Next: npm install, to write the package-lock.json that tests need.",
+  );
 }
 
 const [command, ...args] = process.argv.slice(2);
