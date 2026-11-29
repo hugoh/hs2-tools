@@ -50,5 +50,6 @@ const timer = every(15, refresh, (error) =>
 
 ## Shared configuration
 
-`config/tsconfig.base.json` and `config/biome.base.json` are what `hs2-spoon new` has a Spoon extend, so that the
-compiler options and formatting are changed in one place. The Biome one leaves `lib/vendor` alone.
+`config/tsconfig.base.json` holds the compiler options that `hs2-spoon new` has a Spoon's `tsconfig.json` extend, so they
+are changed in one place. Biome is not shared this way: it runs (in hk) before `npm ci`, and a `biome.json` that
+extends a file in `node_modules` fails there, so each Spoon's `biome.json` is a copy that leaves `lib/vendor` alone.
