@@ -33,19 +33,18 @@ const Demo = {
 module.exports = Demo;
 `;
 
-function build(t, init, env = {}) {
+const MANIFEST = {
+  name: "Demo",
+  author: "a",
+  version: "0.0.0",
+  description: "A <demo>",
+};
+
+function build(t, init, env = {}, manifest = MANIFEST) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "spoon-"));
   t.after(() => fs.rmSync(dir, { recursive: true }));
   fs.writeFileSync(path.join(dir, "init.js"), init);
-  fs.writeFileSync(
-    path.join(dir, "spoon.json"),
-    JSON.stringify({
-      name: "Demo",
-      author: "a",
-      version: "0.0.0",
-      description: "A <demo>",
-    }),
-  );
+  fs.writeFileSync(path.join(dir, "spoon.json"), JSON.stringify(manifest));
   execFileSync(process.execPath, [BIN, "docs"], {
     cwd: dir,
     env: { ...process.env, GITHUB_REPOSITORY: "", ...env },
@@ -85,4 +84,26 @@ test("links to the latest release when built in GitHub Actions", (t) => {
 
 test("fails when no namespace carries the spoon's name", (t) => {
   assert.throws(() => build(t, "module.exports = {};"), /@namespace Demo/);
+});
+
+test("says on the page that this is a Hammerspoon 2 spoon", (t) => {
+  const body = build(t, SPOON).split("<body>")[1];
+  assert.match(
+    body,
+    /A Spoon for <a href="https:\/\/github\.com\/Hammerspoon\/Hammerspoon2">Hammerspoon 2<\/a>\./,
+  );
+  assert.match(body, /does not work with Hammerspoon 1/);
+  assert.ok(!body.includes("or later"));
+});
+
+test("names the oldest Hammerspoon 2 the manifest allows", (t) => {
+  const manifest = {
+    name: "Demo",
+    author: "a",
+    version: "0.0.0",
+    description: "d",
+    minimumHSVersion: "1.0.0-beta.4",
+  };
+  const body = build(t, SPOON, {}, manifest).split("<body>")[1];
+  assert.ok(body.includes("Requires 1.0.0-beta.4 or later"));
 });
