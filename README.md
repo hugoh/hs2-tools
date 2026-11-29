@@ -14,9 +14,19 @@ Tests use [hs2-mock](https://github.com/hugoh/hs2-mock).
 
 ## The shared runtime
 
-`runtime/hs2-kit.js` holds what Spoons would otherwise each write for themselves. A Spoon carries its own copy in
-`lib/vendor/`, as it does not run from `node_modules`; `hs2-spoon vendor` makes it, and `hs2-spoon vendor --check` in
-the test task keeps it current after hs2-tools is updated.
+`runtime/hs2-kit.js` holds what Spoons would otherwise each write for themselves. A Spoon does not run from
+`node_modules`, and its release zip has none, so it carries a copy in `lib/vendor/`. Make that copy at install time:
+
+```json
+"scripts": { "postinstall": "hs2-spoon vendor" }
+```
+
+and add `lib/vendor/` to `.gitignore`. Then the version of hs2-tools in `package-lock.json` is the only record of which
+kit a Spoon has: a Renovate bump of hs2-tools is tested against the new kit by CI's `npm ci`, and the release build
+(which runs `npm ci`) zips the current copy. A checkout needs `npm install` before it is loaded with `hs.spoons.load()`,
+as its tests already do. `hs2-spoon new` sets this up.
+
+If you would rather commit the copy, run `hs2-spoon vendor` yourself and `hs2-spoon vendor --check` in the tests.
 
 ```js
 const { createLog, applySettings, every, guard } = require("./lib/vendor/hs2-kit.js");

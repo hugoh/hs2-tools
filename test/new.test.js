@@ -86,6 +86,16 @@ test("adds tests, packaging and docs to the scaffold files", (t) => {
   );
 });
 
+test("copies the shared runtime on install, and keeps the copy out of git", (t) => {
+  const dir = scaffold(t);
+  run(dir, "MyThing", "d");
+  assert.equal(
+    JSON.parse(read(dir, "package.json")).scripts.postinstall,
+    "hs2-spoon vendor",
+  );
+  assert.match(read(dir, ".gitignore"), /^lib\/vendor\/$/m);
+});
+
 test("type-checks every module, including declarations in lib/", (t) => {
   const dir = scaffold(t);
   run(dir, "MyThing", "d");
