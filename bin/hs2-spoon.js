@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { buildDocs } = require("../lib/docs.js");
+const { newSpoon } = require("../lib/new.js");
 
 const SHIPPED = ["init.js", "lib", "README.md", "LICENSE"];
 
@@ -33,13 +34,24 @@ function packageSpoon() {
   }
 }
 
-const [command] = process.argv.slice(2);
+const USAGE = 'usage: hs2-spoon <docs|package|new Name "description">';
+
+function create([name, description]) {
+  if (!/^[A-Za-z]\w*$/.test(name ?? "") || !description) throw new Error(USAGE);
+  newSpoon(name, description);
+  console.log(
+    "Next: npm install, to write the package-lock.json that tests need.",
+  );
+}
+
+const [command, ...args] = process.argv.slice(2);
 const commands = {
   docs: buildDocs,
   package: packageSpoon,
+  new: () => create(args),
 };
 if (!Object.hasOwn(commands, command ?? "")) {
-  console.error(`usage: hs2-spoon <${Object.keys(commands).join("|")}>`);
+  console.error(USAGE);
   process.exit(2);
 }
 Promise.resolve()
