@@ -44,7 +44,7 @@ test("writes the spoon's files with its name and description", (t) => {
     author: "Hugo Haas",
     version: "0.0.0",
     description: 'Does "things"',
-    minimumHSVersion: "1.0.0-beta.4",
+    minimumHSVersion: "1.0.0-beta.5",
   });
   assert.equal(JSON.parse(read(dir, "package.json")).name, "mything.spoon2");
   assert.match(read(dir, "init.js"), /@namespace MyThing/);
