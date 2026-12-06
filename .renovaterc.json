@@ -1,4 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>hugoh/renovate-config"]
+  "extends": ["github>hugoh/renovate-config"],
+  "packageRules": [
+    {
+      "matchDepNames": ["typescript"],
+      "allowedVersions": "<7",
+      "description": "TypeDoc does not support TypeScript 7 yet"
+    }
+  ]
 }

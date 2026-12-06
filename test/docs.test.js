@@ -50,11 +50,25 @@ function build(t, init, env = {}, manifest = MANIFEST) {
     env: { ...process.env, GITHUB_REPOSITORY: "", ...env },
     stdio: "pipe",
   });
-  return fs.readFileSync(path.join(dir, "docs", "index.html"), "utf8");
+  const pages = (folder) =>
+    fs
+      .readdirSync(folder, { withFileTypes: true })
+      .flatMap((entry) =>
+        entry.isDirectory()
+          ? pages(path.join(folder, entry.name))
+          : [path.join(folder, entry.name)],
+      )
+      .filter((file) => file.endsWith(".html"));
+  const html = fs.readFileSync(path.join(dir, "docs", "index.html"), "utf8");
+  return Object.assign(new String(html), {
+    all: pages(path.join(dir, "docs"))
+      .map((file) => fs.readFileSync(file, "utf8"))
+      .join("\n"),
+  });
 }
 
 test("documents the exported object and its types, not private code", (t) => {
-  const html = build(t, SPOON);
+  const html = build(t, SPOON).all;
   for (const text of [
     "<title>Demo",
     "Seconds between runs.",
@@ -82,8 +96,65 @@ test("links to the latest release when built in GitHub Actions", (t) => {
   );
 });
 
-test("fails when no namespace carries the spoon's name", (t) => {
-  assert.throws(() => build(t, "module.exports = {};"), /@namespace Demo/);
+test("fails when init.js exports nothing to document", (t) => {
+  assert.throws(() => build(t, "module.exports = {};"), /exports nothing/);
+});
+
+test("names the exported object after the spoon", (t) => {
+  const html = build(t, SPOON).all;
+  assert.ok(html.includes("Demo"));
+  assert.ok(!html.includes("export="));
+  assert.ok(!html.includes("export_"));
+});
+
+test("shows the spoon's name as the return type of a chaining method", (t) => {
+  const html = build(
+    t,
+    `
+/**
+ * @namespace Demo
+ */
+const Demo = {
+  /** Seconds between runs. */
+  interval: 5,
+  /** Starts it. */
+  start() {
+    return Demo;
+  },
+  /** Stops it. */
+  stop() {
+    return Demo;
+  },
+};
+module.exports = Demo;
+`,
+  ).all;
+  assert.match(
+    html,
+    /Returns <a href="\.\.\/modules\/Demo\.html"[^>]*>Demo<\/a>/,
+  );
+  assert.ok(!html.includes("interval: number"));
+});
+
+test("reads TypeScript types in JSDoc", (t) => {
+  const html = build(
+    t,
+    `
+/**
+ * @namespace Demo
+ */
+const Demo = {
+  /**
+   * @param {(value: number) => boolean} isValid the check
+   * @param {{ a?: string, b: number }} options the options
+   */
+  set(isValid, options) {},
+};
+module.exports = Demo;
+`,
+  ).all;
+  assert.ok(html.includes("the check"));
+  assert.ok(html.includes("the options"));
 });
 
 test("says on the page that this is a Hammerspoon 2 spoon", (t) => {
