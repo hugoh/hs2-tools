@@ -100,6 +100,24 @@ test("fails when init.js exports nothing to document", (t) => {
   assert.throws(() => build(t, "module.exports = {};"), /exports nothing/);
 });
 
+test("asks for the @namespace tag when the exported object has none", (t) => {
+  assert.throws(
+    () =>
+      build(
+        t,
+        `
+/** Does things. */
+const Demo = {
+  /** Starts it. */
+  start() {},
+};
+module.exports = Demo;
+`,
+      ),
+    /@namespace Demo/,
+  );
+});
+
 test("names the exported object after the spoon", (t) => {
   const html = build(t, SPOON).all;
   assert.ok(html.includes("Demo"));
