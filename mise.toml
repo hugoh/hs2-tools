@@ -11,7 +11,7 @@ biome = "2.6.9"
 tombi = "1.11.3"
 "github:owenlamont/ryl" = "0.30.0"
 node = "26.13.1"
-"npm:renovate" = { version = "44.264.1", trust_policy_excludes = ["*"] }
+"npm:renovate" = { version = "45.12.1", trust_policy_excludes = ["*"] }
 
 [tasks.test]
 description = "Run the tests"
