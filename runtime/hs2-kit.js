@@ -79,4 +79,38 @@ function every(interval, fn, onError) {
   return hs.timer.doEvery(interval, guard(fn, onError));
 }
 
-module.exports = { createLog, applySettings, every, guard };
+/**
+ * A menu bar item that is made once, hidden, and only shown and hidden after
+ * that. A hidden item keeps its place in the menu bar; a new one lands at the
+ * left end. Nothing is made until the slot is used.
+ * @param {(item: HSMenuBarItem) => void} [setup] run on the item when it is made
+ */
+function createSlot(setup) {
+  /** @type {HSMenuBarItem | null} */
+  let made = null;
+  const item = () => {
+    if (!made) {
+      made = hs.menubar.create(true);
+      setup?.(made);
+    }
+    return made;
+  };
+  return {
+    item,
+    get visible() {
+      return made?.isVisible() ?? false;
+    },
+    show() {
+      item().show();
+    },
+    hide() {
+      made?.hide();
+    },
+    destroy() {
+      made?.destroy();
+      made = null;
+    },
+  };
+}
+
+module.exports = { createLog, applySettings, every, guard, createSlot };
