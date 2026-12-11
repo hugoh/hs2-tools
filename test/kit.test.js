@@ -5,7 +5,7 @@ const {
   applySettings,
   every,
   guard,
-  createSlot,
+  createMenuBarItem,
 } = require("../runtime/hs2-kit.js");
 
 function spyConsole(t) {
@@ -172,55 +172,55 @@ function fakeMenubar(t) {
   return items;
 }
 
-test("createSlot makes nothing until it is used", (t) => {
+test("createMenuBarItem makes nothing until it is used", (t) => {
   const items = fakeMenubar(t);
-  const slot = createSlot();
-  slot.hide();
-  slot.destroy();
+  const menuItem = createMenuBarItem();
+  menuItem.hide();
+  menuItem.destroy();
   assert.equal(items.length, 0);
 });
 
-test("createSlot makes one hidden item, set up once, and reuses it", (t) => {
+test("createMenuBarItem makes one hidden item, set up once, and reuses it", (t) => {
   const items = fakeMenubar(t);
   let setups = 0;
-  const slot = createSlot(() => setups++);
-  const item = slot.item();
+  const menuItem = createMenuBarItem(() => setups++);
+  const item = menuItem.item();
   assert.equal(item.visible, false);
-  assert.equal(slot.item(), item);
-  slot.show();
-  slot.hide();
-  slot.show();
+  assert.equal(menuItem.item(), item);
+  menuItem.show();
+  menuItem.hide();
+  menuItem.show();
   assert.equal(items.length, 1);
   assert.equal(setups, 1);
   assert.equal(item.visible, true);
 });
 
-test("createSlot shows and hides its item, creating it on show", (t) => {
+test("createMenuBarItem shows and hides its item, creating it on show", (t) => {
   const items = fakeMenubar(t);
-  const slot = createSlot();
-  slot.show();
+  const menuItem = createMenuBarItem();
+  menuItem.show();
   assert.equal(items[0].visible, true);
-  assert.equal(slot.visible, true);
-  slot.hide();
+  assert.equal(menuItem.visible, true);
+  menuItem.hide();
   assert.equal(items[0].visible, false);
-  assert.equal(slot.visible, false);
+  assert.equal(menuItem.visible, false);
 });
 
-test("createSlot passes the new item to its setup", (t) => {
+test("createMenuBarItem passes the new item to its setup", (t) => {
   const items = fakeMenubar(t);
-  createSlot((item) => {
+  createMenuBarItem((item) => {
     item.title = "x";
   }).item();
   assert.equal(items[0].title, "x");
 });
 
-test("createSlot destroys its item, and makes a new one if used again", (t) => {
+test("createMenuBarItem destroys its item, and makes a new one if used again", (t) => {
   const items = fakeMenubar(t);
-  const slot = createSlot();
-  const first = slot.item();
-  slot.destroy();
+  const menuItem = createMenuBarItem();
+  const first = menuItem.item();
+  menuItem.destroy();
   assert.equal(first.destroyed, true);
-  assert.equal(slot.visible, false);
-  assert.notEqual(slot.item(), first);
+  assert.equal(menuItem.visible, false);
+  assert.notEqual(menuItem.item(), first);
   assert.equal(items.length, 2);
 });

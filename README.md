@@ -38,7 +38,7 @@ const {
   applySettings,
   every,
   guard,
-  createSlot,
+  createMenuBarItem,
 } = require("./lib/vendor/hs2-kit.js");
 
 const log = createLog(name, { debug: () => Spoon.verbose });
@@ -52,7 +52,7 @@ const timer = every(15, refresh, (error) =>
 - `applySettings(target, allowed, options, name)`: for `configure()`. An unknown name throws, and nothing is set.
 - `guard(fn, onError)`: `fn`, but a throw goes to `onError`; for a callback that is also called directly.
 - `every(interval, fn, onError)`: a repeating timer that a throw in `fn` does not stop, as Hammerspoon 2 would.
-- `createSlot(setup)`: a menu bar item made once, hidden, with `item()`, `show()`, `hide()`, `destroy()` and `visible`. A hidden
+- `createMenuBarItem(setup)`: a menu bar item made once, hidden, with `item()`, `show()`, `hide()`, `destroy()` and `visible`. A hidden
   item keeps its place in the menu bar, so a Spoon shows and hides one instead of destroying and recreating it.
 
 ## Shared configuration

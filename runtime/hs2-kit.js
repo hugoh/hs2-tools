@@ -82,10 +82,10 @@ function every(interval, fn, onError) {
 /**
  * A menu bar item that is made once, hidden, and only shown and hidden after
  * that. A hidden item keeps its place in the menu bar; a new one lands at the
- * left end. Nothing is made until the slot is used.
+ * left end. Nothing is made until it is used.
  * @param {(item: HSMenuBarItem) => void} [setup] run on the item when it is made
  */
-function createSlot(setup) {
+function createMenuBarItem(setup) {
   /** @type {HSMenuBarItem | null} */
   let made = null;
   const item = () => {
@@ -113,4 +113,4 @@ function createSlot(setup) {
   };
 }
 
-module.exports = { createLog, applySettings, every, guard, createSlot };
+module.exports = { createLog, applySettings, every, guard, createMenuBarItem };
