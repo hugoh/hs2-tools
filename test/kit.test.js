@@ -5,6 +5,7 @@ const {
   applySettings,
   every,
   guard,
+  createSlot,
 } = require("../runtime/hs2-kit.js");
 
 function spyConsole(t) {
@@ -138,4 +139,88 @@ test("guard passes a throw to onError and returns undefined", () => {
   );
   assert.equal(boom(), undefined);
   assert.deepEqual(errors, ["boom"]);
+});
+
+function fakeMenubar(t) {
+  const items = [];
+  const before = globalThis.hs;
+  globalThis.hs = {
+    menubar: {
+      create(hidden) {
+        const item = {
+          visible: !hidden,
+          destroyed: false,
+          show() {
+            item.visible = true;
+          },
+          hide() {
+            item.visible = false;
+          },
+          isVisible: () => item.visible,
+          destroy() {
+            item.destroyed = true;
+          },
+        };
+        items.push(item);
+        return item;
+      },
+    },
+  };
+  t.after(() => {
+    globalThis.hs = before;
+  });
+  return items;
+}
+
+test("createSlot makes nothing until it is used", (t) => {
+  const items = fakeMenubar(t);
+  const slot = createSlot();
+  slot.hide();
+  slot.destroy();
+  assert.equal(items.length, 0);
+});
+
+test("createSlot makes one hidden item, set up once, and reuses it", (t) => {
+  const items = fakeMenubar(t);
+  let setups = 0;
+  const slot = createSlot(() => setups++);
+  const item = slot.item();
+  assert.equal(item.visible, false);
+  assert.equal(slot.item(), item);
+  slot.show();
+  slot.hide();
+  slot.show();
+  assert.equal(items.length, 1);
+  assert.equal(setups, 1);
+  assert.equal(item.visible, true);
+});
+
+test("createSlot shows and hides its item, creating it on show", (t) => {
+  const items = fakeMenubar(t);
+  const slot = createSlot();
+  slot.show();
+  assert.equal(items[0].visible, true);
+  assert.equal(slot.visible, true);
+  slot.hide();
+  assert.equal(items[0].visible, false);
+  assert.equal(slot.visible, false);
+});
+
+test("createSlot passes the new item to its setup", (t) => {
+  const items = fakeMenubar(t);
+  createSlot((item) => {
+    item.title = "x";
+  }).item();
+  assert.equal(items[0].title, "x");
+});
+
+test("createSlot destroys its item, and makes a new one if used again", (t) => {
+  const items = fakeMenubar(t);
+  const slot = createSlot();
+  const first = slot.item();
+  slot.destroy();
+  assert.equal(first.destroyed, true);
+  assert.equal(slot.visible, false);
+  assert.notEqual(slot.item(), first);
+  assert.equal(items.length, 2);
 });

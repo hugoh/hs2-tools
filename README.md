@@ -7,7 +7,7 @@ development dependency; run it from the spoon's directory.
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `hs2-spoon new <Name> "<description>"` | Adds the Hammerspoon 2 files to a repository made by `repo-admin repo scaffold --release --pages`                    |
 | `hs2-spoon package`                    | Writes `<Name>.spoon2.zip` with `init.js`, `lib/`, `README.md`, `LICENSE` and a `spoon.json` stamped with `$VERSION` |
-| `hs2-spoon docs`                       | Writes the API docs to `docs/` with TypeDoc, from the JSDoc and TypeScript types of the object init.js exports  |
+| `hs2-spoon docs`                       | Writes the API docs to `docs/` with TypeDoc, from the JSDoc and TypeScript types of the object init.js exports       |
 | `hs2-spoon vendor [--check]`           | Copies the shared runtime into `lib/vendor/hs2-kit.js`; with `--check`, fails if that copy is missing or out of date |
 
 `docs` documents the object that init.js exports, which must be tagged `@namespace <Name>`: TypeScript then treats its
@@ -38,6 +38,7 @@ const {
   applySettings,
   every,
   guard,
+  createSlot,
 } = require("./lib/vendor/hs2-kit.js");
 
 const log = createLog(name, { debug: () => Spoon.verbose });
@@ -51,6 +52,8 @@ const timer = every(15, refresh, (error) =>
 - `applySettings(target, allowed, options, name)`: for `configure()`. An unknown name throws, and nothing is set.
 - `guard(fn, onError)`: `fn`, but a throw goes to `onError`; for a callback that is also called directly.
 - `every(interval, fn, onError)`: a repeating timer that a throw in `fn` does not stop, as Hammerspoon 2 would.
+- `createSlot(setup)`: a menu bar item made once, hidden, with `item()`, `show()`, `hide()`, `destroy()` and `visible`. A hidden
+  item keeps its place in the menu bar, so a Spoon shows and hides one instead of destroying and recreating it.
 
 ## Shared configuration
 
