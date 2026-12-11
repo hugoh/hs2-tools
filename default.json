@@ -2,13 +2,13 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": [
     "The whole Renovate config of a Hammerspoon 2 Spoon: the shared hugoh config, plus the one thing a Spoon needs on top of it.",
-    "hs2-tools is a devDependency, which the shared config types as `chore`, and `chore` does not release. But its runtime is copied into the Spoon's release zip (hs2-spoon vendor, on npm install), so a bump of it changes what ships and must release: type it `fix`. hs2-mock and typescript only run the tests, and stay `chore`."
+    "@hugoha/hs2-tools is a devDependency, which the shared config types as `chore`, and `chore` does not release. But its runtime is copied into the Spoon's release zip (hs2-spoon vendor, on npm install), so a bump of it changes what ships and must release: type it `fix`. hs2-mock and typescript only run the tests, and stay `chore`."
   ],
   "extends": ["github>hugoh/renovate-config"],
   "packageRules": [
     {
       "matchManagers": ["npm"],
-      "matchDepNames": ["hs2-tools"],
+      "matchDepNames": ["@hugoha/hs2-tools"],
       "semanticCommitType": "fix"
     }
   ]

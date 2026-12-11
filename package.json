@@ -1,7 +1,13 @@
 {
-  "name": "hs2-tools",
+  "name": "@hugoha/hs2-tools",
   "version": "0.0.0",
-  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hugoh/hs2-tools.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "Shared tooling for Hammerspoon 2 Spoon repositories",
   "license": "MIT",
   "bin": {
