@@ -19,7 +19,7 @@ test("a bump of hs2-tools is a fix, so that it releases the Spoon that ships its
   );
   assert.equal(rules.length, 1);
   assert.deepEqual(rules[0].matchManagers, ["npm"]);
-  assert.deepEqual(rules[0].matchDepNames, ["hs2-tools"]);
+  assert.deepEqual(rules[0].matchDepNames, ["@hugoha/hs2-tools"]);
 });
 
 test("nothing else is a fix: test tooling never ships", () => {

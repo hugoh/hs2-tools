@@ -43,3 +43,22 @@ jobs:
     uses: hugoh/gh-workflows/.github/workflows/release.yml@ceb93b2ed38d0534d90ed8c37d7b3cb5bee2493a # v1.43.0
     permissions:
       contents: write
+
+  publish-npm:
+    needs: release
+    if: needs.release.outputs.tag != ''
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: hugoh/gh-workflows/setup@ceb93b2ed38d0534d90ed8c37d7b3cb5bee2493a # v1.43.0
+      - name: Publish to npm with trusted publishing
+        env:
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          npm version "${TAG#v}" --no-git-tag-version
+          npm publish --access public

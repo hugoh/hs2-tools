@@ -1,4 +1,4 @@
-# hs2-tools
+# @hugoha/hs2-tools
 
 Shared tooling for [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2) Spoon repositories. Add it as a
 development dependency; run it from the spoon's directory.
@@ -25,8 +25,8 @@ Tests use [hs2-mock](https://github.com/hugoh/hs2-mock).
 "scripts": { "postinstall": "hs2-spoon vendor" }
 ```
 
-and add `lib/vendor/` to `.gitignore`. Then the version of hs2-tools in `package-lock.json` is the only record of which
-kit a Spoon has: a Renovate bump of hs2-tools is tested against the new kit by CI's `npm ci`, and the release build
+and add `lib/vendor/` to `.gitignore`. Then the version of @hugoha/hs2-tools in `package-lock.json` is the only record of which
+kit a Spoon has: a Renovate bump of @hugoha/hs2-tools is tested against the new kit by CI's `npm ci`, and the release build
 (which runs `npm ci`) zips the current copy. A checkout needs `npm install` before it is loaded with `hs.spoons.load()`,
 as its tests already do. `hs2-spoon new` sets this up.
 
@@ -64,6 +64,6 @@ extends a file in `node_modules` fails there, so each Spoon's `biome.json` is a 
 ## Renovate
 
 `default.json` is the whole Renovate config of a Spoon: `{ "extends": ["github>hugoh/hs2-tools"] }`, which `hs2-spoon new`
-writes. It builds on `github>hugoh/renovate-config` and types a bump of `hs2-tools` as `fix`. A Spoon's release zip carries
-the runtime that hs2-tools copies in on `npm install`, so a new hs2-tools changes what ships; as a `devDependency` it would
+writes. It builds on `github>hugoh/renovate-config` and types a bump of `@hugoha/hs2-tools` as `fix`. A Spoon's release zip carries
+the runtime that @hugoha/hs2-tools copies in on `npm install`, so a new @hugoha/hs2-tools changes what ships; as a `devDependency` it would
 otherwise be `chore`, which releases nothing. `hs2-mock` and `typescript` only run the tests and stay `chore`.

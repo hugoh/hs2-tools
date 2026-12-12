@@ -124,18 +124,14 @@ test("a new spoon's files pass Biome before anything is installed", {
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
-test("pins an hs2-tools that has the vendor command its postinstall runs", (t) => {
+test("pins a published @hugoha/hs2-tools that has the vendor command its postinstall runs", (t) => {
   const dir = scaffold(t);
   run(dir, "MyThing", "d");
   const { devDependencies } = JSON.parse(read(dir, "package.json"));
-  const [, major, minor] = /#v(\d+)\.(\d+)\.\d+$/.exec(
-    devDependencies["hs2-tools"],
-  );
+  const pin = devDependencies["@hugoha/hs2-tools"];
+  const [, major, minor] = /^(\d+)\.(\d+)\.\d+$/.exec(pin);
   // `hs2-spoon vendor` arrived in 0.3.0.
-  assert.ok(
-    Number(major) > 0 || Number(minor) >= 3,
-    devDependencies["hs2-tools"],
-  );
+  assert.ok(Number(major) > 0 || Number(minor) >= 3, pin);
 });
 
 test("type-checks every module, including declarations in lib/", (t) => {

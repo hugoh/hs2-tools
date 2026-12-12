@@ -20,7 +20,7 @@ test("the new-spoon tsconfig extends the shared one", () => {
   const tsconfig = JSON.parse(read("overlay", "tsconfig.json.tmpl"));
   assert.equal(
     tsconfig.extends,
-    "./node_modules/hs2-tools/config/tsconfig.base.json",
+    "./node_modules/@hugoha/hs2-tools/config/tsconfig.base.json",
   );
   assert.equal(tsconfig.compilerOptions, undefined);
   assert.ok(tsconfig.include.includes("init.js"));
