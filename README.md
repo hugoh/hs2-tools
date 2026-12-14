@@ -7,11 +7,11 @@ development dependency; run it from the spoon's directory.
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `hs2-spoon new <Name> "<description>"` | Adds the Hammerspoon 2 files to a repository made by `repo-admin repo scaffold --release --pages`                    |
 | `hs2-spoon package`                    | Writes `<Name>.spoon2.zip` with `init.js`, `lib/`, `README.md`, `LICENSE` and a `spoon.json` stamped with `$VERSION` |
-| `hs2-spoon docs`                       | Writes the API docs to `docs/` with TypeDoc, from the JSDoc and TypeScript types of the object init.js exports       |
+| `hs2-spoon docs`                       | Writes the API docs to `docs/`: TypeDoc reads init.js's JSDoc and types, Zensical builds the page (needs `uv`)        |
 | `hs2-spoon vendor [--check]`           | Copies the shared runtime into `lib/vendor/hs2-kit.js`; with `--check`, fails if that copy is missing or out of date |
 
 `docs` documents the object that init.js exports, which must be tagged `@namespace <Name>`: TypeScript then treats its
-members as a namespace's, and each gets its own page. Untagged, they would be properties of one variable. TypeDoc runs
+members as a namespace's, and each gets its own entry. Untagged, they would be properties of one variable. TypeDoc runs
 on its own TypeScript 6, because it cannot use TypeScript 7 yet; a Spoon's own `typescript` is not touched.
 
 Tests use [hs2-mock](https://github.com/hugoh/hs2-mock).

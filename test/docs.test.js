@@ -40,6 +40,9 @@ const MANIFEST = {
   description: "A <demo>",
 };
 
+/** The text of a page, without the syntax highlighter's markup. */
+const plain = (html) => html.split(/<[^>]+>/).join("");
+
 function build(t, init, env = {}, manifest = MANIFEST) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "spoon-"));
   t.after(() => fs.rmSync(dir, { recursive: true }));
@@ -147,11 +150,8 @@ const Demo = {
 module.exports = Demo;
 `,
   ).all;
-  assert.match(
-    html,
-    /Returns <a href="\.\.\/modules\/Demo\.html"[^>]*>Demo<\/a>/,
-  );
-  assert.ok(!html.includes("interval: number"));
+  assert.ok(plain(html).includes("Demo.start(): Demo"));
+  assert.ok(!plain(html).includes("): {"));
 });
 
 test("reads TypeScript types in JSDoc", (t) => {
@@ -176,7 +176,7 @@ module.exports = Demo;
 });
 
 test("says on the page that this is a Hammerspoon 2 spoon", (t) => {
-  const body = build(t, SPOON).split("<body>")[1];
+  const body = build(t, SPOON).split(/<body[^>]*>/)[1];
   assert.match(
     body,
     /A Spoon for <a href="https:\/\/github\.com\/Hammerspoon\/Hammerspoon2">Hammerspoon 2<\/a>\./,
@@ -193,6 +193,52 @@ test("names the oldest Hammerspoon 2 the manifest allows", (t) => {
     description: "d",
     minimumHSVersion: "1.0.0-beta.4",
   };
-  const body = build(t, SPOON, {}, manifest).split("<body>")[1];
+  const body = build(t, SPOON, {}, manifest).split(/<body[^>]*>/)[1];
   assert.ok(body.includes("Requires 1.0.0-beta.4 or later"));
+});
+
+test("lays out one page with anchored variables, methods and types", (t) => {
+  const html = build(t, SPOON);
+  assert.equal(html.all.match(/<h1[ >]/g).length, 2); // the page and 404.html
+  for (const id of ["interval", "start", "Entry"]) {
+    assert.match(String(html), new RegExp(`<h3 id="?${id}"?[ >]`));
+  }
+  for (const text of [
+    "Variables",
+    "Methods",
+    "Types",
+    "Demo.interval: number = 5",
+    "Demo.start(entry: Entry)",
+  ]) {
+    assert.ok(plain(String(html)).includes(text), `missing ${text}`);
+  }
+});
+
+test("highlights signatures and tabulates parameters and properties", (t) => {
+  const html = String(build(t, SPOON));
+  assert.match(html, /class="language-ts highlight"/);
+  assert.match(html, /<th>Parameter<\/th>\s*<th>Type<\/th>/);
+  assert.match(html, /<th>Property<\/th>\s*<th>Type<\/th>/);
+  assert.match(html, /class="admonition info"/);
+});
+
+test("does not repeat the @namespace name after the description", (t) => {
+  const text = plain(String(build(t, SPOON)));
+  assert.ok(!/demo things\.\s+Demo\s/.test(text));
+});
+
+test("labels entries with their kind and links the types it documents", (t) => {
+  const html = String(build(t, SPOON));
+  for (const [kind, id] of [
+    ["var", "interval"],
+    ["method", "start"],
+    ["type", "Entry"],
+  ]) {
+    assert.match(
+      html,
+      new RegExp(`<h3 id="?${id}"?><span class="badge badge-${kind}">`),
+    );
+  }
+  assert.match(html, /<td><code><a href="#Entry">Entry<\/a><\/code><\/td>/);
+  assert.match(html, /href="?(\.\/)?badges\.css/);
 });
