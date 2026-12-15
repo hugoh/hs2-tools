@@ -146,7 +146,10 @@ test("gives coding agents the Spoon conventions, and lints in `mise run test`", 
   run(dir, "MyThing", "d");
   assert.equal(read(dir, "CLAUDE.md").trim(), "@AGENTS.md");
   const skill = ".agents/skills/hammerspoon2-spoons/SKILL.md";
-  assert.match(read(dir, "AGENTS.md"), /\(\.agents\/skills\/hammerspoon2-spoons\/SKILL\.md\)/);
+  assert.match(
+    read(dir, "AGENTS.md"),
+    /\(\.agents\/skills\/hammerspoon2-spoons\/SKILL\.md\)/,
+  );
   assert.match(read(dir, skill), /^---\nname: hammerspoon2-spoons\n/);
   assert.match(read(dir, skill), /MyThing/);
   for (const file of ["AGENTS.md", "CLAUDE.md", skill]) {

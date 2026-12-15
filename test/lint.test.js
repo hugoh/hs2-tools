@@ -22,7 +22,10 @@ module.exports = Good;
 
 const lint = (code) => lintInit(code);
 const has = (problems, pattern) =>
-  assert.ok(problems.some((p) => pattern.test(p)), problems.join("\n"));
+  assert.ok(
+    problems.some((p) => pattern.test(p)),
+    problems.join("\n"),
+  );
 
 test("accepts a well-formed spoon", () => {
   assert.deepEqual(lint(GOOD), []);
@@ -30,7 +33,12 @@ test("accepts a well-formed spoon", () => {
 
 test("accepts exports set from an object literal, or through `const x = module.exports =`", () => {
   assert.deepEqual(lint("module.exports = { start() {}, stop() {} };"), []);
-  assert.deepEqual(lint("const s = module.exports = { start, stop };\nfunction start() {}\nfunction stop() {}"), []);
+  assert.deepEqual(
+    lint(
+      "const s = module.exports = { start, stop };\nfunction start() {}\nfunction stop() {}",
+    ),
+    [],
+  );
 });
 
 test("requires module.exports, once, at the top level, as an object", () => {
@@ -48,33 +56,61 @@ test("refuses exports that spoon.json supplies", () => {
 
 test("a spoon with start() needs stop(), and lifecycle names must be functions", () => {
   has(lint("module.exports = { start() {} };"), /needs a stop/);
-  has(lint("module.exports = { start: 1, stop() {} };"), /start must be a function/);
+  has(
+    lint("module.exports = { start: 1, stop() {} };"),
+    /start must be a function/,
+  );
   assert.deepEqual(lint("module.exports = { stop() {} };"), []);
 });
 
 test("checks bindings and defaultHotkeys", () => {
-  has(lint("module.exports = { bindings: { a: { message: 'x' } } };"), /needs pressed, released or repeat/);
-  has(lint("module.exports = { defaultHotkeys: { a: [[], 'a'] } };"), /needs bindings/);
   has(
-    lint("module.exports = { bindings: { a() {} }, defaultHotkeys: { b: [[], 'b'] } };"),
+    lint("module.exports = { bindings: { a: { message: 'x' } } };"),
+    /needs pressed, released or repeat/,
+  );
+  has(
+    lint("module.exports = { defaultHotkeys: { a: [[], 'a'] } };"),
+    /needs bindings/,
+  );
+  has(
+    lint(
+      "module.exports = { bindings: { a() {} }, defaultHotkeys: { b: [[], 'b'] } };",
+    ),
     /"b", which is not in bindings/,
   );
 });
 
 test("flags things that start at load, but not inside functions", () => {
-  has(lint("hs.timer.doEvery(1, () => {});\nmodule.exports = {};"), /doEvery.*start\(\)/);
-  has(lint("const t = hs.timer.doEvery(1, () => {});\nmodule.exports = {};"), /doEvery/);
-  has(lint("hs.application.watcher.new(() => {}).start();\nmodule.exports = {};"), /start|new/);
+  has(
+    lint("hs.timer.doEvery(1, () => {});\nmodule.exports = {};"),
+    /doEvery.*start\(\)/,
+  );
+  has(
+    lint("const t = hs.timer.doEvery(1, () => {});\nmodule.exports = {};"),
+    /doEvery/,
+  );
+  has(
+    lint("hs.application.watcher.new(() => {}).start();\nmodule.exports = {};"),
+    /start|new/,
+  );
   assert.deepEqual(
-    lint("let t;\nmodule.exports = { start() { t = hs.timer.doEvery(1, () => {}); }, stop() {} };"),
+    lint(
+      "let t;\nmodule.exports = { start() { t = hs.timer.doEvery(1, () => {}); }, stop() {} };",
+    ),
     [],
   );
   // Reading state at load is fine.
-  assert.deepEqual(lint("const home = hs.fs.homeDirectory();\nmodule.exports = {};"), []);
+  assert.deepEqual(
+    lint("const home = hs.fs.homeDirectory();\nmodule.exports = {};"),
+    [],
+  );
 });
 
 test("reports the line of a problem", () => {
-  has(lint("\n\nhs.timer.doEvery(1, () => {});\nmodule.exports = {};"), /^init\.js:3:/);
+  has(
+    lint("\n\nhs.timer.doEvery(1, () => {});\nmodule.exports = {};"),
+    /^init\.js:3:/,
+  );
 });
 
 test("checks spoon.json the way hs.spoons.load() does", () => {
@@ -86,22 +122,41 @@ test("checks spoon.json the way hs.spoons.load() does", () => {
     minimumHSVersion: "1.0.0-beta.4",
   };
   assert.deepEqual(lintManifest(JSON.stringify(manifest)), []);
-  assert.deepEqual(lintManifest(JSON.stringify({ ...manifest, minimumHSVersion: undefined })), []);
+  assert.deepEqual(
+    lintManifest(JSON.stringify({ ...manifest, minimumHSVersion: undefined })),
+    [],
+  );
   has(lintManifest("{"), /not valid JSON/);
-  has(lintManifest(JSON.stringify({ ...manifest, description: " " })), /"description"/);
-  has(lintManifest(JSON.stringify({ ...manifest, author: undefined })), /"author"/);
+  has(
+    lintManifest(JSON.stringify({ ...manifest, description: " " })),
+    /"description"/,
+  );
+  has(
+    lintManifest(JSON.stringify({ ...manifest, author: undefined })),
+    /"author"/,
+  );
   has(lintManifest(JSON.stringify({ ...manifest, name: "a b" })), /"name"/);
-  has(lintManifest(JSON.stringify({ ...manifest, minimumHSVersion: "beta" })), /minimumHSVersion/);
+  has(
+    lintManifest(JSON.stringify({ ...manifest, minimumHSVersion: "beta" })),
+    /minimumHSVersion/,
+  );
 });
 
 test("`hs2-spoon lint` exits 1 and lists the problems", (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lint-"));
   t.after(() => fs.rmSync(dir, { recursive: true }));
   fs.writeFileSync(path.join(dir, "spoon.json"), JSON.stringify({ name: "X" }));
-  fs.writeFileSync(path.join(dir, "init.js"), "module.exports = { start() {} };");
+  fs.writeFileSync(
+    path.join(dir, "init.js"),
+    "module.exports = { start() {} };",
+  );
   const bin = path.join(__dirname, "..", "bin", "hs2-spoon.js");
   assert.throws(
-    () => execFileSync(process.execPath, [bin, "lint"], { cwd: dir, stdio: "pipe" }),
+    () =>
+      execFileSync(process.execPath, [bin, "lint"], {
+        cwd: dir,
+        stdio: "pipe",
+      }),
     (error) =>
       error.status === 1 &&
       /spoon\.json: "author"/.test(String(error.stderr)) &&
