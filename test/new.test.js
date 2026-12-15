@@ -144,7 +144,7 @@ test("type-checks every module, including declarations in lib/", (t) => {
 test("gives coding agents the Spoon conventions, and lints in `mise run test`", (t) => {
   const dir = scaffold(t);
   run(dir, "MyThing", "d");
-  assert.equal(read(dir, "CLAUDE.md").trim(), "@AGENTS.md");
+  assert.match(read(dir, "CLAUDE.md"), /^# Claude Code\n\n@AGENTS.md\n$/);
   const skill = ".agents/skills/hammerspoon2-spoons/SKILL.md";
   assert.match(
     read(dir, "AGENTS.md"),
