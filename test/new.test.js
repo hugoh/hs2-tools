@@ -141,6 +141,20 @@ test("type-checks every module, including declarations in lib/", (t) => {
   assert.ok(include.includes("lib/**/*.d.ts"));
 });
 
+test("gives coding agents the Spoon conventions, and lints in `mise run test`", (t) => {
+  const dir = scaffold(t);
+  run(dir, "MyThing", "d");
+  assert.equal(read(dir, "CLAUDE.md").trim(), "@AGENTS.md");
+  const skill = ".agents/skills/hammerspoon2-spoons/SKILL.md";
+  assert.match(read(dir, "AGENTS.md"), /\(\.agents\/skills\/hammerspoon2-spoons\/SKILL\.md\)/);
+  assert.match(read(dir, skill), /^---\nname: hammerspoon2-spoons\n/);
+  assert.match(read(dir, skill), /MyThing/);
+  for (const file of ["AGENTS.md", "CLAUDE.md", skill]) {
+    assert.doesNotMatch(read(dir, file), /__[A-Z_]+__/, file);
+  }
+  assert.match(read(dir, "mise.toml"), /npx --no hs2-spoon lint\nnpx --no tsc/);
+});
+
 test("says to write the lockfile that `mise run test` needs", (t) => {
   assert.match(String(run(scaffold(t), "MyThing", "d")), /npm install/);
 });

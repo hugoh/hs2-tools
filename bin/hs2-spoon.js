@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { buildDocs } = require("../lib/docs.js");
+const { lintSpoon } = require("../lib/lint.js");
 const { newSpoon } = require("../lib/new.js");
 const { vendorKit } = require("../lib/vendor.js");
 
@@ -36,7 +37,7 @@ function packageSpoon() {
 }
 
 const USAGE =
-  'usage: hs2-spoon <docs|package|vendor [--check]|new Name "description">';
+  'usage: hs2-spoon <docs|lint|package|vendor [--check]|new Name "description">';
 
 function create([name, description]) {
   if (!/^[A-Za-z]\w*$/.test(name ?? "") || !description) throw new Error(USAGE);
@@ -49,6 +50,7 @@ function create([name, description]) {
 const [command, ...args] = process.argv.slice(2);
 const commands = {
   docs: buildDocs,
+  lint: lintSpoon,
   package: packageSpoon,
   new: () => create(args),
   vendor: () => vendorKit({ check: args.includes("--check") }),
