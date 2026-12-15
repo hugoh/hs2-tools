@@ -7,6 +7,7 @@ development dependency; run it from the spoon's directory.
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `hs2-spoon new <Name> "<description>"` | Adds the Hammerspoon 2 files to a repository made by `repo-admin repo scaffold --release --pages`                    |
 | `hs2-spoon package`                    | Writes `<Name>.spoon2.zip` with `init.js`, `lib/`, `README.md`, `LICENSE` and a `spoon.json` stamped with `$VERSION` |
+| `hs2-spoon lint`                       | Checks `spoon.json` and that `init.js` is structured the way Hammerspoon 2 expects (see below)                       |
 | `hs2-spoon docs`                       | Writes the API docs to `docs/`: TypeDoc reads init.js's JSDoc and types, Zensical builds the page (needs `uv`)        |
 | `hs2-spoon vendor [--check]`           | Copies the shared runtime into `lib/vendor/hs2-kit.js`; with `--check`, fails if that copy is missing or out of date |
 
@@ -15,6 +16,22 @@ members as a namespace's, and each gets its own entry. Untagged, they would be p
 on its own TypeScript 6, because it cannot use TypeScript 7 yet; a Spoon's own `typescript` is not touched.
 
 Tests use [hs2-mock](https://github.com/hugoh/hs2-mock).
+
+## Lint
+
+`hs2-spoon lint` fails with a list of `file:line` problems. It checks that:
+
+- `spoon.json` has a non-empty `name`, `author`, `version` and `description`, and that `minimumHSVersion`, if present, is a
+  version: what `hs.spoons.load()` insists on.
+- `init.js` sets `module.exports` once, at the top level, to an object literal (or a variable holding one), and exports
+  nothing `spoon.json` supplies (`name`, `author`, `version`, `description`).
+- `init`, `start`, `stop` and `shutdown` are functions, and a Spoon with `start()` has a `stop()`.
+- each `bindings` action is a function or has `pressed`, `released` or `repeat`, and `defaultHotkeys` only suggests keys
+  for actions that exist.
+- nothing starts when `init.js` loads: a top-level `hs.timer.doEvery()`, `hs.hotkey.bind()`, `hs.*.new()`, `.watch()`,
+  `.start()` and the like belong in `start()`.
+
+It is a heuristic read of the syntax, not a type check: `tsc` and the tests still do that.
 
 ## The shared runtime
 
