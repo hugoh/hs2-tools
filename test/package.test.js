@@ -177,3 +177,98 @@ test("package fails when TypeScript is not installed", (t) => {
     /typescript is not installed/,
   );
 });
+
+const CHAIN = `
+/** @namespace Demo */
+const Demo = {
+  /** Seconds. @type {number} */
+  interval: 30,
+  /** Starts it. */
+  start() {
+    return Demo;
+  },
+  /** Stops it. */
+  stop() {
+    return Demo;
+  },
+  /** Starts, or stops. */
+  toggle() {
+    return running() ? Demo.stop() : Demo.start();
+  },
+  /** Says so. */
+  show: () => note("x"),
+  /** Not the Spoon. */
+  count() {
+    return 3;
+  },
+  /** Sometimes the Spoon. */
+  maybe() {
+    return Math.random() > 0.5 ? Demo : null;
+  },
+  /** Starts again. */
+  restart() {
+    Demo.stop();
+    return Demo.start();
+  },
+};
+function running() {
+  return true;
+}
+function note(text) {
+  return Demo;
+}
+module.exports = Demo;
+`;
+
+const declared = (dir) => unzipped(dir, "init.d.ts");
+
+test("package types a method that returns the Spoon, directly or through another, as the Spoon", (t) => {
+  const dir = fixture(t, { "spoon.json": MANIFEST, "init.js": CHAIN });
+  run(dir, ["package"], { VERSION: "1.0.0" });
+  const types = declared(dir);
+  for (const member of ["start", "stop", "toggle", "restart"])
+    assert.match(types, new RegExp(`${member}\\(\\): typeof Demo;`), member);
+  assert.match(types, /show: \(\) => typeof Demo;/);
+  assert.match(types, /count\(\): number;/);
+  assert.ok(!types.includes("elided"));
+  // One that only sometimes returns the Spoon is not claimed to.
+  assert.doesNotMatch(types, /maybe\(\): typeof Demo/);
+});
+
+const HAMMERSPOON = (extra = "") =>
+  `interface HSSpoons {}\ntype HSSpoonOf<T> = T;\n${extra}`;
+const withHammerspoon = (t, declarations, init = SPOON) =>
+  fixture(t, {
+    "spoon.json": MANIFEST,
+    "init.js": init,
+    "node_modules/hs2-mock/types/hammerspoon.d.ts": declarations,
+  });
+
+test("package checks init.d.ts against the Hammerspoon 2 types the Spoon is tested with", (t) => {
+  const dir = withHammerspoon(t, HAMMERSPOON());
+  run(dir, ["package"], { VERSION: "1.0.0" });
+  assert.match(declared(dir), /export = Demo;/);
+});
+
+test("package fails, naming the fix, when hs2-mock's types predate HSSpoonOf", (t) => {
+  const dir = withHammerspoon(t, "interface HSTimer {}\n");
+  assert.throws(
+    () => run(dir, ["package"], { VERSION: "1.0.0" }),
+    /update hs2-mock to 0\.12\.0/,
+  );
+});
+
+test("package fails when init.d.ts names a type that is not in scope for whoever installs it", (t) => {
+  const dir = withHammerspoon(
+    t,
+    HAMMERSPOON(),
+    "const Demo = {\n  /** @type {Local[]} */\n  items: [],\n};\n/** @typedef {{ a: number }} Local */\nmodule.exports = Demo;\n".replace(
+      "/** @typedef {{ a: number }} Local */\n",
+      "",
+    ),
+  );
+  assert.throws(
+    () => run(dir, ["package"], { VERSION: "1.0.0" }),
+    /does not compile.*Local/s,
+  );
+});
