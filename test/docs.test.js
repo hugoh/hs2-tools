@@ -43,11 +43,12 @@ const MANIFEST = {
 /** The text of a page, without the syntax highlighter's markup. */
 const plain = (html) => html.split(/<[^>]+>/).join("");
 
-function build(t, init, env = {}, manifest = MANIFEST) {
+function build(t, init, env = {}, manifest = MANIFEST, readme = null) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "spoon-"));
   t.after(() => fs.rmSync(dir, { recursive: true }));
   fs.writeFileSync(path.join(dir, "init.js"), init);
   fs.writeFileSync(path.join(dir, "spoon.json"), JSON.stringify(manifest));
+  if (readme !== null) fs.writeFileSync(path.join(dir, "README.md"), readme);
   execFileSync(process.execPath, [BIN, "docs"], {
     cwd: dir,
     env: { ...process.env, GITHUB_REPOSITORY: "", ...env },
@@ -63,7 +64,9 @@ function build(t, init, env = {}, manifest = MANIFEST) {
       )
       .filter((file) => file.endsWith(".html"));
   const html = fs.readFileSync(path.join(dir, "docs", "index.html"), "utf8");
+  const api = path.join(dir, "docs", "api", "index.html");
   return Object.assign(new String(html), {
+    api: fs.existsSync(api) ? fs.readFileSync(api, "utf8") : null,
     all: pages(path.join(dir, "docs"))
       .map((file) => fs.readFileSync(file, "utf8"))
       .join("\n"),
@@ -241,4 +244,46 @@ test("labels entries with their kind and links the types it documents", (t) => {
   }
   assert.match(html, /<td><code><a href="#Entry">Entry<\/a><\/code><\/td>/);
   assert.match(html, /href="?(\.\/)?badges\.css/);
+});
+
+const README =
+  "# Demo\n\nInstall Demo from the [latest release](https://example.com/r).\n\n## Configure\n\nSet `interval` first.\n";
+
+test("without a README the API is the only page", (t) => {
+  const html = build(t, SPOON);
+  assert.equal(html.api, null);
+  assert.ok(String(html).includes("Seconds between runs."));
+});
+
+test("with a README, it is the home page and the API is at /api/", (t) => {
+  const html = build(t, SPOON, {}, MANIFEST, README);
+  assert.ok(String(html).includes("Install Demo from the"));
+  assert.ok(String(html).includes("Set"));
+  assert.ok(!String(html).includes("Seconds between runs."));
+  assert.ok(html.api.includes("Seconds between runs."));
+  assert.ok(html.api.includes("what to start"));
+  assert.ok(!html.api.includes("Install Demo from the"));
+});
+
+test("with a README, each page links to the other in the navigation", (t) => {
+  const html = build(t, SPOON, {}, MANIFEST, README);
+  assert.match(String(html), /<a href="\.\/api\/" class="md-nav__link">/);
+  assert.match(html.api, /<a href="\.\/\.\." class="md-nav__link">/);
+  for (const page of [String(html), html.api]) {
+    assert.match(plain(page), /Overview/);
+    assert.match(plain(page), /\bAPI\b/);
+  }
+});
+
+test("the API page is titled as the API when there is a README", (t) => {
+  const html = build(t, SPOON, {}, MANIFEST, README);
+  assert.match(plain(html.api), /Demo API/);
+  assert.ok(html.api.includes("A Spoon for"));
+});
+
+test("a README with a broken link fails the build", (t) => {
+  assert.throws(
+    () => build(t, SPOON, {}, MANIFEST, "# Demo\n\n[x](nowhere.md)\n"),
+    /./,
+  );
 });
