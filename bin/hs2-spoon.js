@@ -7,11 +7,15 @@ const path = require("node:path");
 const { buildDocs } = require("../lib/docs.js");
 const { lintSpoon } = require("../lib/lint.js");
 const { newSpoon } = require("../lib/new.js");
+const { emitTypes } = require("../lib/types.js");
 const { vendorKit } = require("../lib/vendor.js");
 
 const SHIPPED = ["init.js", "lib", "README.md", "LICENSE"];
 
-/** Writes Name.spoon2.zip holding Name.spoon2/, with $VERSION in its spoon.json. */
+/**
+ * Writes Name.spoon2.zip holding Name.spoon2/, with $VERSION in its spoon.json and
+ * the type declarations (init.d.ts) built from init.js.
+ */
 function packageSpoon() {
   const version = process.env.VERSION;
   if (!version) throw new Error("VERSION is not set");
@@ -25,6 +29,7 @@ function packageSpoon() {
     for (const file of SHIPPED.filter((f) => fs.existsSync(f))) {
       fs.cpSync(file, path.join(root, file), { recursive: true });
     }
+    emitTypes(manifest.name, root);
     fs.writeFileSync(
       path.join(root, "spoon.json"),
       `${JSON.stringify({ ...manifest, version }, null, 2)}\n`,

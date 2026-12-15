@@ -7,15 +7,32 @@ const path = require("node:path");
 
 const BIN = path.join(__dirname, "..", "bin", "hs2-spoon.js");
 
-function fixture(t, files) {
+// What `npm install` gives a Spoon: TypeScript 7, which `package` builds init.d.ts with.
+const TSC = path.join(
+  __dirname,
+  "..",
+  "node_modules",
+  "typescript7",
+  "bin",
+  "tsc",
+);
+
+function fixture(t, files, { typescript = true } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "spoon-"));
   t.after(() => fs.rmSync(dir, { recursive: true }));
   for (const [name, content] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
     fs.writeFileSync(path.join(dir, name), content);
   }
+  if (typescript) {
+    fs.mkdirSync(path.join(dir, "node_modules", ".bin"), { recursive: true });
+    fs.symlinkSync(TSC, path.join(dir, "node_modules", ".bin", "tsc"));
+  }
   return dir;
 }
+
+const SPOON =
+  "const Demo = {\n  start() {\n    return Demo;\n  },\n};\nmodule.exports = Demo;\n";
 
 const MANIFEST = JSON.stringify({
   name: "Demo",
@@ -42,7 +59,7 @@ const entries = (dir) =>
 test("package zips only the shipped files under Name.spoon2/", (t) => {
   const dir = fixture(t, {
     "spoon.json": MANIFEST,
-    "init.js": "",
+    "init.js": SPOON,
     "lib/helper.js": "",
     "README.md": "",
     LICENSE: "",
@@ -53,14 +70,19 @@ test("package zips only the shipped files under Name.spoon2/", (t) => {
   run(dir, ["package"], { VERSION: "1.2.3" });
   assert.deepEqual(
     entries(dir),
-    ["LICENSE", "README.md", "init.js", "lib/helper.js", "spoon.json"].map(
-      (f) => `Demo.spoon2/${f}`,
-    ),
+    [
+      "LICENSE",
+      "README.md",
+      "init.d.ts",
+      "init.js",
+      "lib/helper.js",
+      "spoon.json",
+    ].map((f) => `Demo.spoon2/${f}`),
   );
 });
 
 test("package stamps $VERSION into the zipped manifest only", (t) => {
-  const dir = fixture(t, { "spoon.json": MANIFEST, "init.js": "" });
+  const dir = fixture(t, { "spoon.json": MANIFEST, "init.js": SPOON });
   run(dir, ["package"], { VERSION: "1.2.3" });
   const zipped = execFileSync(
     "unzip",
@@ -77,19 +99,81 @@ test("package stamps $VERSION into the zipped manifest only", (t) => {
 test("package replaces an earlier zip instead of adding to it", (t) => {
   const dir = fixture(t, {
     "spoon.json": MANIFEST,
-    "init.js": "",
+    "init.js": SPOON,
     "lib/old.js": "",
   });
   run(dir, ["package"], { VERSION: "1.0.0" });
   fs.rmSync(path.join(dir, "lib"), { recursive: true });
   run(dir, ["package"], { VERSION: "1.0.1" });
   assert.deepEqual(entries(dir), [
+    "Demo.spoon2/init.d.ts",
     "Demo.spoon2/init.js",
     "Demo.spoon2/spoon.json",
   ]);
 });
 
 test("package refuses to run without a version", (t) => {
-  const dir = fixture(t, { "spoon.json": MANIFEST, "init.js": "" });
+  const dir = fixture(t, { "spoon.json": MANIFEST, "init.js": SPOON });
   assert.throws(() => run(dir, ["package"], { VERSION: "" }), /VERSION/);
+});
+
+const unzipped = (dir, file) =>
+  execFileSync("unzip", ["-p", "Demo.spoon2.zip", `Demo.spoon2/${file}`], {
+    cwd: dir,
+    encoding: "utf8",
+  });
+
+test("package ships init.d.ts, which registers the Spoon with hs.spoons", (t) => {
+  const dir = fixture(t, {
+    "spoon.json": MANIFEST,
+    "init.js":
+      "/** Demo. @namespace Demo */\nconst Demo = {\n  /** Seconds. @type {number} */\n  interval: 30,\n  start() {\n    return Demo;\n  },\n};\nmodule.exports = Demo;\n",
+  });
+  run(dir, ["package"], { VERSION: "1.0.0" });
+  const types = unzipped(dir, "init.d.ts");
+  assert.match(types, /^export = Demo;$/m);
+  assert.match(types, /interval: number;/);
+  assert.match(types, /start\(\)/);
+  assert.match(
+    types,
+    /interface HSSpoons \{ "Demo": HSSpoonOf<typeof Demo> \}/,
+  );
+  assert.match(
+    types,
+    /namespace hs\.spoons \{ const Demo: HSSpoons\["Demo"\] \}/,
+  );
+});
+
+test("package ships the declarations of the files init.js requires", (t) => {
+  const dir = fixture(t, {
+    "spoon.json": MANIFEST,
+    "init.js":
+      'const { twice } = require("./lib/twice.js");\nconst Demo = {\n  twice,\n};\nmodule.exports = Demo;\n',
+    "lib/twice.js": "/** @param {number} n */\nexports.twice = (n) => n * 2;\n",
+  });
+  run(dir, ["package"], { VERSION: "1.0.0" });
+  assert.deepEqual(
+    entries(dir).filter((f) => f.endsWith(".d.ts")),
+    ["Demo.spoon2/init.d.ts", "Demo.spoon2/lib/twice.d.ts"],
+  );
+});
+
+test("package fails, naming what to do, when init.js does not set module.exports", (t) => {
+  const dir = fixture(t, { "spoon.json": MANIFEST, "init.js": "" });
+  assert.throws(
+    () => run(dir, ["package"], { VERSION: "1.0.0" }),
+    /module\.exports|export =/,
+  );
+});
+
+test("package fails when TypeScript is not installed", (t) => {
+  const dir = fixture(
+    t,
+    { "spoon.json": MANIFEST, "init.js": SPOON },
+    { typescript: false },
+  );
+  assert.throws(
+    () => run(dir, ["package"], { VERSION: "1.0.0" }),
+    /typescript is not installed/,
+  );
 });
