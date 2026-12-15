@@ -8,8 +8,12 @@ development dependency; run it from the spoon's directory.
 | `hs2-spoon new <Name> "<description>"` | Adds the Hammerspoon 2 files to a repository made by `repo-admin repo scaffold --release --pages`                    |
 | `hs2-spoon package`                    | Writes `<Name>.spoon2.zip` with `init.js`, `init.d.ts`, `lib/`, `README.md`, `LICENSE` and a `spoon.json` stamped with `$VERSION` |
 | `hs2-spoon lint`                       | Checks `spoon.json` and that `init.js` is structured the way Hammerspoon 2 expects (see below)                       |
-| `hs2-spoon docs`                       | Writes the API docs to `docs/`: TypeDoc reads init.js's JSDoc and types, Zensical builds the page (needs `uv`)        |
+| `hs2-spoon docs`                       | Writes the docs to `docs/`: the README as the home page, and at `/api/` the API, which TypeDoc reads from init.js's JSDoc and types (Zensical builds the site; needs `uv`) |
 | `hs2-spoon vendor [--check]`           | Copies the shared runtime into `lib/vendor/hs2-kit.js`; with `--check`, fails if that copy is missing or out of date |
+
+Without a `README.md`, the API is the whole site. With one, the README is the home page and the API is a second page, with
+both in the navigation. The build is strict, so a README with a broken link fails it. Link to the API as
+`https://<site>/api/`, which also works from GitHub.
 
 `docs` documents the object that init.js exports, which must be tagged `@namespace <Name>`: TypeScript then treats its
 members as a namespace's, and each gets its own entry. Untagged, they would be properties of one variable. TypeDoc runs
