@@ -188,7 +188,7 @@ test("says on the page that this is a Hammerspoon 2 spoon", (t) => {
     body,
     /A Spoon for <a href="https:\/\/github\.com\/Hammerspoon\/Hammerspoon2">Hammerspoon 2<\/a>\./,
   );
-  assert.match(body, /does not work with Hammerspoon 1/);
+  assert.ok(!body.includes("Hammerspoon 1"));
   assert.ok(!body.includes("or later"));
 });
 
