@@ -5,7 +5,7 @@
     {
       "matchDepNames": ["typescript"],
       "allowedVersions": "<7",
-      "description": "TypeDoc does not support TypeScript 7 yet"
+      "description": "TypeScript 7 has no JavaScript compiler API yet, which lint, docs and types need"
     }
   ]
 }

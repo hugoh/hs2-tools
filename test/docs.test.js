@@ -43,6 +43,10 @@ const MANIFEST = {
 /** The text of a page, without the syntax highlighter's markup. */
 const plain = (html) => html.split(/<[^>]+>/).join("");
 
+/** The same, with the characters that HTML escapes. */
+const decoded = (html) =>
+  plain(html).replaceAll("&lt;", "<").replaceAll("&gt;", ">");
+
 function build(t, init, env = {}, manifest = MANIFEST, readme = null) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "spoon-"));
   t.after(() => fs.rmSync(dir, { recursive: true }));
@@ -286,4 +290,84 @@ test("a README with a broken link fails the build", (t) => {
     () => build(t, SPOON, {}, MANIFEST, "# Demo\n\n[x](nowhere.md)\n"),
     /./,
   );
+});
+
+test("types a getter and describes it", (t) => {
+  const html = decoded(
+    String(
+      build(
+        t,
+        `
+/**
+ * @namespace Demo
+ */
+const Demo = {
+  /** The names to watch. */
+  get names() {
+    return ["a"];
+  },
+};
+module.exports = Demo;
+`,
+      ),
+    ),
+  );
+  assert.ok(html.includes("Demo.names: string[]"));
+  assert.ok(html.includes("The names to watch."));
+});
+
+test("documents a type alias and a callback", (t) => {
+  const html = decoded(
+    String(
+      build(
+        t,
+        `
+/** @typedef {string | number} Id How an entry is named. */
+
+/**
+ * @callback Check
+ * @param {Id} id
+ * @returns {boolean}
+ */
+
+/**
+ * @namespace Demo
+ */
+const Demo = {
+  /**
+   * @param {Check} check
+   * @param {Id} [id] the entry to check
+   */
+  run(check, id) {},
+};
+module.exports = Demo;
+`,
+      ),
+    ),
+  );
+  assert.ok(html.includes("type Id = string | number"));
+  assert.ok(html.includes("How an entry is named."));
+  assert.ok(html.includes("type Check = (id: Id) => boolean"));
+  assert.ok(html.includes("Demo.run(check: Check, id?: Id)"));
+});
+
+test("keeps the type an author wrote instead of expanding it", (t) => {
+  const html = decoded(
+    String(
+      build(
+        t,
+        `
+/**
+ * @namespace Demo
+ */
+const Demo = {
+  /** The sources. @type {Partial<Record<string, number>>} */
+  sources: {},
+};
+module.exports = Demo;
+`,
+      ),
+    ),
+  );
+  assert.ok(html.includes("Demo.sources: Partial<Record<string, number>>"));
 });
