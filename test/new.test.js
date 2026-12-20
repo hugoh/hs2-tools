@@ -192,9 +192,9 @@ test("adds packaging to the release job without splitting its permissions", (t) 
   const dir = scaffold(t);
   run(dir, "MyThing", "d");
   const ci = read(dir, ".github/workflows/ci.yml");
-  assert.match(ci, /release\.yml@abc # v1\n    with:\n      package-command:/);
+  assert.match(ci, /release\.yml@abc # v1\n {4}with:\n {6}package-command:/);
   assert.match(
     ci,
-    /contents: write\n      id-token: write\n      attestations: write\n$/,
+    /contents: write\n {6}id-token: write\n {6}attestations: write\n$/,
   );
 });
