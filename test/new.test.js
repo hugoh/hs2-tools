@@ -14,7 +14,7 @@ const SCAFFOLD = {
     "local linters = new Mapping<String, Step> {\n    ...Base.base\n}\n\nsteps = linters\n",
   ".gitignore": "__pycache__/\n",
   ".github/workflows/ci.yml":
-    "jobs:\n  release:\n    needs: ci-gate\n    permissions:\n      contents: write\n",
+    "jobs:\n  release:\n    needs: ci-gate\n    uses: o/r/.github/workflows/release.yml@abc # v1\n    permissions:\n      contents: write\n      id-token: write\n      attestations: write\n",
   ".github/workflows/pages.yml":
     "steps:\n  - uses: actions/upload-pages-artifact@abc # v3\n    with:\n          path: site\n",
 };
@@ -82,7 +82,7 @@ test("adds tests, packaging and docs to the scaffold files", (t) => {
   );
   assert.match(
     read(dir, ".github/workflows/ci.yml"),
-    /contents: write\n {4}with:\n {6}package-command: mise run package\n {6}package-artifacts: "\*\.spoon2\.zip"\n/,
+    /release\.yml@abc # v1\n {4}with:\n {6}package-command: mise run package\n {6}package-artifacts: "\*\.spoon2\.zip"\n/,
   );
 });
 
@@ -186,4 +186,15 @@ test("rejects a name that is not a plain identifier, and a missing description",
   const dir = scaffold(t);
   assert.throws(() => run(dir, "my-thing", "d"), /usage/);
   assert.throws(() => run(dir, "MyThing"), /usage/);
+});
+
+test("adds packaging to the release job without splitting its permissions", (t) => {
+  const dir = scaffold(t);
+  run(dir, "MyThing", "d");
+  const ci = read(dir, ".github/workflows/ci.yml");
+  assert.match(ci, /release\.yml@abc # v1\n {4}with:\n {6}package-command:/);
+  assert.match(
+    ci,
+    /contents: write\n {6}id-token: write\n {6}attestations: write\n$/,
+  );
 });

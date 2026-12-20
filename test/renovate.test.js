@@ -45,7 +45,7 @@ test("hs2-spoon new gives a Spoon the preset as its whole Renovate config", (t) 
       "local linters = new Mapping<String, Step> {\n    ...Base.base\n}\n\nsteps = linters\n",
     ".gitignore": "__pycache__/\n",
     ".github/workflows/ci.yml":
-      "jobs:\n  release:\n    needs: ci-gate\n    permissions:\n      contents: write\n",
+      "jobs:\n  release:\n    needs: ci-gate\n    uses: o/r/.github/workflows/release.yml@abc # v1\n    permissions:\n      contents: write\n",
     ".github/workflows/pages.yml":
       "steps:\n  - uses: actions/upload-pages-artifact@abc # v3\n    with:\n          path: site\n",
     // What the scaffold writes, which `new` replaces.
