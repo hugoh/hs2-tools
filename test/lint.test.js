@@ -93,6 +93,10 @@ test("flags things that start at load, but not inside functions", () => {
     lint("hs.application.watcher.new(() => {}).start();\nmodule.exports = {};"),
     /start|new/,
   );
+  has(
+    lint('hs.application.on("didLaunch", () => {});\nmodule.exports = {};'),
+    /application\.on.*start\(\)/,
+  );
   assert.deepEqual(
     lint(
       "let t;\nmodule.exports = { start() { t = hs.timer.doEvery(1, () => {}); }, stop() {} };",
