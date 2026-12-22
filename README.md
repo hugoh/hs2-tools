@@ -47,7 +47,7 @@ declarations from a Hammerspoon 2 that has `HSSpoonOf`. Nothing is type-checked:
 - `init`, `start`, `stop` and `shutdown` are functions, and a Spoon with `start()` has a `stop()`.
 - each `bindings` action is a function or has `pressed`, `released` or `repeat`, and `defaultHotkeys` only suggests keys
   for actions that exist.
-- nothing starts when `init.js` loads: a top-level `hs.timer.doEvery()`, `hs.hotkey.bind()`, `hs.*.new()`, `.watch()`,
+- nothing starts when `init.js` loads: a top-level `hs.timer.doEvery()`, `hs.hotkey.bind()`, `hs.*.new()`, `.on()`, `.watch()`,
   `.start()` and the like belong in `start()`.
 
 It is a heuristic read of the syntax, not a type check: `tsc` and the tests still do that.
