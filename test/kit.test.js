@@ -146,8 +146,9 @@ function fakeMenubar(t) {
   const before = globalThis.hs;
   globalThis.hs = {
     menubar: {
-      create(hidden) {
+      create(hidden, autosaveName) {
         const item = {
+          autosaveName,
           visible: !hidden,
           destroyed: false,
           show() {
@@ -174,16 +175,36 @@ function fakeMenubar(t) {
 
 test("createMenuBarItem makes nothing until it is used", (t) => {
   const items = fakeMenubar(t);
-  const menuItem = createMenuBarItem();
+  const menuItem = createMenuBarItem("Test");
   menuItem.hide();
   menuItem.destroy();
   assert.equal(items.length, 0);
 });
 
+test("createMenuBarItem names its item, also when it makes a new one", (t) => {
+  const items = fakeMenubar(t);
+  const menuItem = createMenuBarItem("MySpoon");
+  menuItem.item();
+  menuItem.destroy();
+  menuItem.item();
+  assert.deepEqual(
+    items.map((item) => item.autosaveName),
+    ["MySpoon", "MySpoon"],
+  );
+});
+
+test("createMenuBarItem needs a name", () => {
+  for (const missing of [undefined, "", () => {}])
+    assert.throws(
+      () => createMenuBarItem(missing),
+      /autosave name is required/,
+    );
+});
+
 test("createMenuBarItem makes one hidden item, set up once, and reuses it", (t) => {
   const items = fakeMenubar(t);
   let setups = 0;
-  const menuItem = createMenuBarItem(() => setups++);
+  const menuItem = createMenuBarItem("Test", () => setups++);
   const item = menuItem.item();
   assert.equal(item.visible, false);
   assert.equal(menuItem.item(), item);
@@ -197,7 +218,7 @@ test("createMenuBarItem makes one hidden item, set up once, and reuses it", (t) 
 
 test("createMenuBarItem shows and hides its item, creating it on show", (t) => {
   const items = fakeMenubar(t);
-  const menuItem = createMenuBarItem();
+  const menuItem = createMenuBarItem("Test");
   menuItem.show();
   assert.equal(items[0].visible, true);
   assert.equal(menuItem.visible, true);
@@ -208,7 +229,7 @@ test("createMenuBarItem shows and hides its item, creating it on show", (t) => {
 
 test("createMenuBarItem passes the new item to its setup", (t) => {
   const items = fakeMenubar(t);
-  createMenuBarItem((item) => {
+  createMenuBarItem("Test", (item) => {
     item.title = "x";
   }).item();
   assert.equal(items[0].title, "x");
@@ -216,7 +237,7 @@ test("createMenuBarItem passes the new item to its setup", (t) => {
 
 test("createMenuBarItem destroys its item, and makes a new one if used again", (t) => {
   const items = fakeMenubar(t);
-  const menuItem = createMenuBarItem();
+  const menuItem = createMenuBarItem("Test");
   const first = menuItem.item();
   menuItem.destroy();
   assert.equal(first.destroyed, true);
