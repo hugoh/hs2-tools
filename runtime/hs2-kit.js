@@ -83,14 +83,18 @@ function every(interval, fn, onError) {
  * A menu bar item that is made once, hidden, and only shown and hidden after
  * that. A hidden item keeps its place in the menu bar; a new one lands at the
  * left end. Nothing is made until it is used.
+ * @param {string} autosaveName what macOS saves the item's position under, so that it is kept across reloads and
+ * restarts: the Spoon's name, with a suffix for each item if there are several. Without one, this throws
  * @param {(item: HSMenuBarItem) => void} [setup] run on the item when it is made
  */
-function createMenuBarItem(setup) {
+function createMenuBarItem(autosaveName, setup) {
+  if (typeof autosaveName !== "string" || !autosaveName)
+    throw new TypeError("createMenuBarItem: an autosave name is required");
   /** @type {HSMenuBarItem | null} */
   let made = null;
   const item = () => {
     if (!made) {
-      made = hs.menubar.create(true);
+      made = hs.menubar.create(true, autosaveName);
       setup?.(made);
     }
     return made;
