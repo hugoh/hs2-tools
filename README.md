@@ -12,8 +12,9 @@ development dependency; run it from the spoon's directory.
 | `hs2-spoon vendor [--check]`           | Copies the shared runtime into `lib/vendor/hs2-kit.js`; with `--check`, fails if that copy is missing or out of date |
 
 Without a `README.md`, the API is the whole site. With one, the README is the home page and the API is a second page, with
-both in the navigation. The build is strict, so a README with a broken link fails it. Link to the API as
-`https://<site>/api/`, which also works from GitHub.
+both in the navigation. The site and its pages are titled `<Name>.spoon2`, and so is a README whose heading is just
+`# <Name>`; code samples keep the bare name. The build is strict, so a README with a broken link fails it. Link to the
+API as `https://<site>/api/`, which also works from GitHub.
 
 `docs` documents the object that init.js exports, which must be tagged `@namespace <Name>`: TypeScript then treats its
 members as a namespace's, and each gets its own entry. The API is read with this package's own TypeScript 6, because
