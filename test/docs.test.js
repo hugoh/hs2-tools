@@ -80,7 +80,7 @@ function build(t, init, env = {}, manifest = MANIFEST, readme = null) {
 test("documents the exported object and its types, not private code", (t) => {
   const html = build(t, SPOON).all;
   for (const text of [
-    "<title>Demo",
+    "<title>Demo.spoon2",
     "Seconds between runs.",
     "Starts it.",
     "what to start",
@@ -281,8 +281,25 @@ test("with a README, each page links to the other in the navigation", (t) => {
 
 test("the API page is titled as the API when there is a README", (t) => {
   const html = build(t, SPOON, {}, MANIFEST, README);
-  assert.match(plain(html.api), /Demo API/);
+  assert.match(plain(html.api), /Demo\.spoon2 API/);
   assert.ok(html.api.includes("A Spoon for"));
+});
+
+test("titles the pages Name.spoon2, and code keeps the bare name", (t) => {
+  const h1 = (html) => plain(String(html).match(/<h1[^>]*>.*?<\/h1>/s)[0]);
+  const alone = build(t, SPOON);
+  assert.match(h1(alone), /^Demo\.spoon2/);
+  assert.ok(plain(String(alone)).includes("Demo.start("));
+
+  const html = build(t, SPOON, {}, MANIFEST, README);
+  assert.match(h1(html), /^Demo\.spoon2/);
+  assert.match(String(html), /<title>[^<]*Demo\.spoon2</);
+  assert.ok(String(html).includes("Install Demo from the"));
+});
+
+test("keeps a README heading that is more than the name", (t) => {
+  const html = build(t, SPOON, {}, MANIFEST, "# Demo for all\n\nHi.\n");
+  assert.match(String(html), /<h1[^>]*>Demo for all/);
 });
 
 test("a README with a broken link fails the build", (t) => {
